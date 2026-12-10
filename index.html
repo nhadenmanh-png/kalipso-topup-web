@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kalipso TopUp - ដាក់ពេជ្រហ្គេមរហ័ស</title>
+  <style>
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      justify-content: center;
+    }
+    .card {
+      width: 100%;
+      max-width: 460px;
+      background: #1e293b;
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    }
+    h1 { margin: 0 0 6px; font-size: 24px; color: #38bdf8; }
+    p.sub { margin: 0 0 20px; color: #94a3b8; font-size: 14px; }
+    label { display: block; margin: 12px 0 6px; font-size: 14px; color: #e2e8f0; }
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #fff;
+      font-size: 14px;
+    }
+    button {
+      width: 100%;
+      margin-top: 20px;
+      padding: 13px;
+      border: none;
+      border-radius: 10px;
+      background: #0284c7;
+      color: #fff;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:hover { background: #0369a1; }
+    button:disabled { background: #475569; cursor: not-allowed; }
+    .status {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      display: none;
+      white-space: pre-line;
+    }
+    .status.ok { display: block; background: #14532d; color: #bbf7d0; }
+    .status.err { display: block; background: #7f1d1d; color: #fecaca; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Kalipso TopUp</h1>
+    <p class="sub">បញ្ជាទិញពេជ្រ / កញ្ចប់ហ្គេម ផ្ញើជូនដំណឹងភ្លាមៗ</p>
+
+    <form id="topupForm">
+      <label for="game">ជ្រើសរើសហ្គេម</label>
+      <select id="game" required>
+        <option value="Mobile Legends">Mobile Legends</option>
+        <option value="Free Fire">Free Fire</option>
+        <option value="PUBG Mobile">PUBG Mobile</option>
+      </select>
+
+      <label for="userId">Player ID / User ID</label>
+      <input id="userId" type="text" placeholder="ឧទាហរណ៍៖ 123456789" required />
+
+      <label for="serverId">Server ID / Zone ID (បើមាន)</label>
+      <input id="serverId" type="text" placeholder="ឧទាហរណ៍៖ 1234" />
+
+      <label for="packageSelect">ជ្រើសរើសកញ្ចប់</label>
+      <select id="packageSelect" required>
+        <option value="86 Diamonds|$1.50">86 Diamonds - $1.50</option>
+        <option value="172 Diamonds|$2.90">172 Diamonds - $2.90</option>
+        <option value="257 Diamonds|$4.25">257 Diamonds - $4.25</option>
+        <option value="Weekly Pass|$1.85">Weekly Pass - $1.85</option>
+      </select>
+
+      <button id="submitBtn" type="submit">បញ្ជាទិញឥឡូវនេះ</button>
+    </form>
+
+    <div id="statusBox" class="status"></div>
+  </div>
+
+  <script>
+    const BACKEND_URL = "https://kalipso-topup-backend.onrender.com/api/topup/send";
+
+    const form = document.getElementById("topupForm");
+    const submitBtn = document.getElementById("submitBtn");
+    const statusBox = document.getElementById("statusBox");
+
+    function showStatus(type, text) {
+      statusBox.className = "status " + type;
+      statusBox.textContent = text;
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const game = document.getElementById("game").value;
+      const userId = document.getElementById("userId").value.trim();
+      const serverId = document.getElementById("serverId").value.trim();
+      const [packageName, amount] = document.getElementById("packageSelect").value.split("|");
+      const orderId = "KLP-" + Date.now().toString().slice(-6);
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "កំពុងផ្ញើ Order...";
+      showStatus("ok", "កំពុងភ្ជាប់ទៅ Server... (បើ Server កំពុង Sleep អាចរង់ចាំបន្តិច)");
+
+      try {
+        const res = await fetch(BACKEND_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            orderId,
+            game,
+            userId,
+            serverId,
+            packageName,
+            amount
+          })
+        });
+
+        const data = await res.json();
+        if (res.ok && data.ok) {
+          showStatus(
+            "ok",
+            `✅ ផ្ញើ Order បានជោគជ័យ!\nOrder ID: ${orderId}\nកញ្ចប់: ${packageName} (${amount})`
+          );
+          form.reset();
+        } else {
+          showStatus("err", "❌ មានបញ្ហាពេលផ្ញើ Order: " + (data.message || "Unknown error"));
+        }
+      } catch (err) {
+        showStatus("err", "❌ មិនអាចភ្ជាប់ទៅ Backend បានទេ: " + err.message);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "បញ្ជាទិញឥឡូវនេះ";
+      }
+    });
+  </script>
+</body>
+</html>
