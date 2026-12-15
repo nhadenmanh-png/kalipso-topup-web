@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KALIPSO TOPUP - សេវាកម្មបញ្ចូលពេជ្ររហ័ស</title>
+  <style>
+    :root {
+      --card-bg: #fff9fc;
+      --pink-hot: #ff1e8a;
+      --pink-deep: #b8145d;
+      --pink-border: #f7b8da;
+      --text-dark: #260716;
+      --text-muted: #7c244c;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Noto Sans Khmer", Arial, sans-serif;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background: linear-gradient(180deg, #ffd6eb 0%, #ffa3d1 35%, #ff69b4 75%, #ff3d9a 100%);
+      background-attachment: fixed;
+      color: var(--text-dark);
+      overflow-x: hidden;
+    }
+
+    /* ផ្កា Sakura ធ្លាក់ */
+    #sakura-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .petal {
+      position: fixed;
+      top: -24px;
+      border-radius: 100% 0 100% 0;
+      background: linear-gradient(135deg, #ffffff, #ff9ed0);
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.75);
+      opacity: 0.9;
+      animation: sakuraFall linear infinite;
+    }
+
+    @keyframes sakuraFall {
+      0% {
+        transform: translate3d(0, -24px, 0) rotate(0deg);
+        opacity: 0.95;
+      }
+      50% {
+        transform: translate3d(26px, 50vh, 0) rotate(180deg);
+        opacity: 0.85;
+      }
+      100% {
+        transform: translate3d(-22px, 105vh, 0) rotate(360deg);
+        opacity: 0.2;
+      }
+    }
+
+    .page-wrap {
+      position: relative;
+      z-index: 2;
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 14px 14px 40px;
+    }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(8px);
+      border: 1.5px solid #ffffff;
+      border-radius: 999px;
+      padding: 8px 12px 8px 8px;
+      box-shadow: 0 8px 24px rgba(219, 39, 119, 0.18);
+      margin-bottom: 14px;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #ff4da6;
+      background: #ffe0f0;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-name {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--pink-hot);
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .info-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #2aabee, #1d93d2);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 6px 16px rgba(29, 147, 210, 0.32);
+    }
+
+    .info-btn:hover {
+      background: linear-gradient(135deg, #38b8fc, #229fe2);
+    }
+
+    .tg-icon {
+      width: 17px;
+      height: 17px;
+      display: block;
+      flex-shrink: 0;
+    }
+
+    /* Banner Card */
+    .banner-card {
+      background: #ffffff;
+      border: 2px solid #ffffff;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 12px 28px rgba(190, 24, 93, 0.22);
+      margin-bottom: 14px;
+    }
+
+    .banner-card img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* Game Selector Buttons */
+    .game-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .game-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      border: 2px solid #ffffff;
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--text-dark);
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(190, 24, 93, 0.16);
+      transition: transform 0.15s ease, background 0.2s ease, color 0.2s ease;
+    }
+
+    .game-btn img {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .game-btn.active {
+      background: linear-gradient(135deg, #ff3ba7, #e60073);
+      color: #ffffff;
+      transform: translateY(-1px);
+      box-shadow: 0 10px 24px rgba(230, 0, 115, 0.35);
+    }
+
+    /* Section Card */
+    .step-card {
+      background: var(--card-bg);
+      border: 2px solid #ffffff;
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 12px 28px rgba(190, 24, 93, 0.18);
+    }
+
+    .step-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .step-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ff4da6, #e60073);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-dark);
+    }
+
+    .game-badge {
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #ffd6eb;
+      color: var(--pink-deep);
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .input-box {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--pink-border);
+      background: #ffffff;
+      color: var(--text-dark);
+      font-size: 14px;
+      outline: none;
+      margin-bottom: 10px;
+    }
+
+    .input-box:focus {
+      border-color: var(--pink-hot);
+      box-shadow: 0 0 0 3px rgba(255, 30, 138, 0.15);
+    }
+
+    .check-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 14px;
+      border: 1.5px solid var(--pink-border);
+      background: #ffe6f2;
+      color: var(--pink-deep);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .check-btn:hover {
+      background: #ffd1e8;
+    }
+
+    .step-hint {
+      margin: 10px 0 0;
+      font-size: 12.5px;
+      color: var(--pink-hot);
+      font-weight: 600;
+    }
+
+    /* Package Grid */
+    .pkg-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .pkg-item {
+      border: 1.5px solid var(--pink-border);
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 12px;
+      text-align: left;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .pkg-item:hover {
+      border-color: var(--pink-hot);
+    }
+
+    .pkg-item.selected {
+      border-color: var(--pink-hot);
+      background: #ffe4f2;
+      box-shadow: 0 0 0 2px rgba(255, 30, 138, 0.2);
+    }
+
+    .pkg-name {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-dark);
+    }
+
+    .pkg-price {
+      margin-top: 4px;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--pink-hot);
+    }
+
+    /* Payment / QR Box */
+    .qr-box {
+      background: #ffffff;
+      border: 1.5px dashed var(--pink-hot);
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .qr-box img {
+      width: 190px;
+      max-width: 100%;
+      height: auto;
+      border-radius: 10px;
+      border: 1px solid #ffd6eb;
+    }
+
+    .qr-note {
+      margin-top: 8px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .confirm-check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid #ffe0f0;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-dark);
+      cursor: pointer;
+    }
+
+    .confirm-check input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--pink-hot);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .submit-order-btn {
+      width: 100%;
+      margin-top: 14px;
+      padding: 14px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #ff3ba7, #e60073);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(230, 0, 115, 0.32);
+    }
+
+    .submit-order-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .status-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      display: none;
+      white-space: pre-line;
+    }
+
+    .status-box.ok {
+      display: block;
+      background: #dcfce7;
+      border: 1px solid #4ade80;
+      color: #14532d;
+    }
+
+    .status-box.err {
+      display: block;
+      background: #fee2e2;
+      border: 1px solid #f87171;
+      color: #7f1d1d;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="sakura-layer" aria-hidden="true"></div>
+
+  <div class="page-wrap">
+    <!-- Header -->
+    <header class="topbar">
+      <div class="brand-left">
+        <img class="brand-logo" src="logo.png" alt="Kalipso TopUp Logo" onerror="this.style.display='none'" />
+        <div class="brand-text">
+          <div class="brand-name">KALIPSO TOPUP</div>
+          <div class="brand-sub">សេវាកម្មបញ្ចូលពេជ្ររហ័ស &amp; គួរឱ្យទុកចិត្ត ✨</div>
+        </div>
+      </div>
+      <a class="info-btn" href="https://t.me/0889567501" target="_blank" rel="noopener">
+        <svg class="tg-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M9.993 15.674 9.575 21.55c.598 0 .857-.257 1.168-.565l2.805-2.681 5.814 4.258c1.066.594 1.82.281 2.108-.987L23.97 3.748c.366-1.703-.62-2.368-1.737-1.953L1.24 9.835c-1.51.586-1.487 1.43-.257 1.807l5.65 1.763L19.75 5.13c.617-.408 1.178-.182.716.226z"/>
+        </svg>
+        <span>សួរព័ត៌មាន</span>
+      </a>
+    </header>
+
+    <!-- Banner -->
+    <section class="banner-card">
+      <img src="banner.png" alt="Kalipso TopUp Banner" onerror="this.style.display='none'" />
+    </section>
+
+    <!-- Game Buttons -->
+    <section class="game-tabs" aria-label="ជ្រើសរើសហ្គេម">
+      <button type="button" class="game-btn" data-game="Mobile Legends" id="btnML">
+        <img src="mlbb.png" alt="Mobile Legends" onerror="this.style.display='none'" />
+        <span>Mobile Legends</span>
+      </button>
+      <button type="button" class="game-btn active" data-game="Free Fire" id="btnFF">
+        <img src="ff.png" alt="Free Fire" onerror="this.style.display='none'" />
+        <span>Free Fire</span>
+      </button>
+    </section>
+
+    <form id="topupForm">
+      <!-- Step 1 -->
+      <section class="step-card">
+        <div class="step-head">
+          <div class="step-title-wrap">
+            <span class="step-num">1</span>
+            <h2 class="step-title">បញ្ចូលព័ត៌មានគណនីហ្គេម</h2>
+          </div>
+          <span class="game-badge" id="selectedGameBadge">Free Fire</span>
+        </div>
+
+        <input
+          id="userId"
+          class="input-box"
+          type="text"
+          placeholder="Player UID (ឧ. 1234567890)"
+          required
+        />
+
+        <div id="serverWrap" class="hidden">
+          <input
+            id="serverId"
+            class="input-box"
+            type="text"
+            placeholder="Zone / Server ID (ឧ. 1234)"
+          />
+        </div>
+
+        <button type="button" id="checkNameBtn" class="check-btn">
+          🔍 ឆែកឈ្មោះ (Check Name)
+        </button>
+
+        <p class="step-hint" id="stepHint">
+          សូមពិនិត្យ Player UID ក្នុងប្រវត្តិរូបហ្គេម Free Fire ឱ្យបានត្រឹមត្រូវ។
+        </p>
+      </section>
+
+      <!-- Step 2 -->
+      <section class="step-card">
+        <div class="step-head">
+          <div class="step-title-wrap">
+            <span class="step-num">2</span>
+            <h2 class="step-title">ជ្រើសរើសកញ្ចប់ (Diamonds)</h2>
+          </div>
+        </div>
+
+        <div class="pkg-grid" id="pkgGrid">
+          <button type="button" class="pkg-item selected" data-pkg="86 Diamonds" data-price="$1.50">
+            <div class="pkg-name">86 Diamonds</div>
+            <div class="pkg-price">$1.50</div>
+          </button>
+          <button type="button" class="pkg-item" data-pkg="172 Diamonds" data-price="$2.90">
+            <div class="pkg-name">172 Diamonds</div>
+            <div class="pkg-price">$2.90</div>
+          </button>
+          <button type="button" class="pkg-item" data-pkg="257 Diamonds" data-price="$4.25">
+            <div class="pkg-name">257 Diamonds</div>
+            <div class="pkg-price">$4.25</div>
+          </button>
+          <button type="button" class="pkg-item" data-pkg="Weekly Pass" data-price="$1.85">
+            <div class="pkg-name">Weekly Pass</div>
+            <div class="pkg-price">$1.85</div>
+          </button>
+        </div>
+      </section>
+
+      <!-- Step 3: Payment & Submit -->
+      <section class="step-card">
+        <div class="step-head">
+          <div class="step-title-wrap">
+            <span class="step-num">3</span>
+            <h2 class="step-title">ទូទាត់ប្រាក់ &amp; បញ្ជាទិញ</h2>
+          </div>
+        </div>
+
+        <div class="qr-box">
+          <img src="qr-pay.png" alt="KHQR / ABA Payment QR" />
+          <div class="qr-note">ស្កេន KHQR / ABA PAY ឱ្យត្រូវនឹងតម្លៃកញ្ចប់ រួចធីកបញ្ជាក់ខាងក្រោម</div>
+          <label class="confirm-check" for="paidConfirm">
+            <input id="paidConfirm" type="checkbox" required />
+            <span>ខ្ញុំបានស្កេន QR វេរលុយរួចរាល់ហើយ</span>
+          </label>
+        </div>
+
+        <button id="submitBtn" class="submit-order-btn" type="submit">
+          បញ្ជាទិញឥឡូវនេះ
+        </button>
+
+        <div id="statusBox" class="status-box"></div>
+      </section>
+    </form>
+  </div>
+
+  <script>
+    const BACKEND_URL = "https://kalipso-topup-backend.onrender.com/api/topup/send";
+
+    // ផ្កា Sakura ធ្លាក់
+    const sakuraLayer = document.getElementById("sakura-layer");
+    const petalCount = window.innerWidth < 500 ? 14 : 22;
+    for (let i = 0; i < petalCount; i++) {
+      const petal = document.createElement("span");
+      petal.className = "petal";
+      const size = 8 + Math.random() * 6;
+      petal.style.width = size + "px";
+      petal.style.height = (size * 0.75) + "px";
+      petal.style.left = (Math.random() * 100) + "vw";
+      petal.style.animationDuration = (6.5 + Math.random() * 6) + "s";
+      petal.style.animationDelay = (-Math.random() * 10) + "s";
+      sakuraLayer.appendChild(petal);
+    }
+
+    let selectedGame = "Free Fire";
+    let selectedPkg = "86 Diamonds";
+    let selectedPrice = "$1.50";
+
+    const btnML = document.getElementById("btnML");
+    const btnFF = document.getElementById("btnFF");
+    const badge = document.getElementById("selectedGameBadge");
+    const serverWrap = document.getElementById("serverWrap");
+    const stepHint = document.getElementById("stepHint");
+    const statusBox = document.getElementById("statusBox");
+
+    function showStatus(type, text) {
+      statusBox.className = "status-box " + type;
+      statusBox.textContent = text;
+    }
+
+    function setGame(gameName) {
+      selectedGame = gameName;
+      badge.textContent = gameName;
+
+      if (gameName === "Mobile Legends") {
+        btnML.classList.add("active");
+        btnFF.classList.remove("active");
+        serverWrap.classList.remove("hidden");
+        stepHint.textContent = "សូមបញ្ចូល Player ID និង Zone ID ក្នុងប្រវត្តិរូប Mobile Legends ឱ្យបានត្រឹមត្រូវ។";
+      } else {
+        btnFF.classList.add("active");
+        btnML.classList.remove("active");
+        serverWrap.classList.add("hidden");
+        stepHint.textContent = "សូមពិនិត្យ Player UID ក្នុងប្រវត្តិរូបហ្គេម Free Fire ឱ្យបានត្រឹមត្រូវ។";
+      }
+    }
+
+    btnML.addEventListener("click", () => setGame("Mobile Legends"));
+    btnFF.addEventListener("click", () => setGame("Free Fire"));
+
+    // ជ្រើសរើសកញ្ចប់
+    document.querySelectorAll(".pkg-item").forEach((item) => {
+      item.addEventListener("click", () => {
+        document.querySelectorAll(".pkg-item").forEach((el) => el.classList.remove("selected"));
+        item.classList.add("selected");
+        selectedPkg = item.dataset.pkg;
+        selectedPrice = item.dataset.price;
+      });
+    });
+
+    // ឆែកឈ្មោះ (ពិនិត្យ UID/Zone មុនផ្ញើ Order)
+    document.getElementById("checkNameBtn").addEventListener("click", () => {
+      const uid = document.getElementById("userId").value.trim();
+      const zid = document.getElementById("serverId").value.trim();
+      if (!uid) {
+        showStatus("err", "⚠️ សូមបញ្ចូល Player UID ជាមុនសិន មុនពេលឆែកឈ្មោះ។");
+        return;
+      }
+      const infoText = selectedGame === "Mobile Legends" && zid
+        ? `ID: ${uid} (${zid})`
+        : `UID: ${uid}`;
+      showStatus("ok", `✅ បានកត់ត្រា ${infoText} សម្រាប់ហ្គេម ${selectedGame}។ សូមពិនិត្យឱ្យច្បាស់មុនបញ្ជាទិញ។`);
+    });
+
+    // ផ្ញើ Order ទៅ Backend
+    const form = document.getElementById("topupForm");
+    const submitBtn = document.getElementById("submitBtn");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const userId = document.getElementById("userId").value.trim();
+      const serverId = document.getElementById("serverId").value.trim();
+      const paidConfirmed = document.getElementById("paidConfirm").checked;
+      const orderId = "KLP-" + Date.now().toString().slice(-6);
+
+      if (!paidConfirmed) {
+        showStatus("err", "❌ សូមធីកបញ្ជាក់ថាបានស្កេន QR វេរលុយរួចរាល់សិន។");
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "កំពុងផ្ញើ Order...";
+      showStatus("ok", "កំពុងផ្ញើ Order ទៅកាន់ប្រព័ន្ធ... សូមរង់ចាំបន្តិច។");
+
+      try {
+        const res = await fetch(BACKEND_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            orderId,
+            game: selectedGame,
+            userId,
+            serverId,
+            packageName: selectedPkg,
+            amount: selectedPrice,
+            paidConfirmed
+          })
+        });
+
+        const data = await res.json();
+        if (res.ok && data.ok) {
+          showStatus(
+            "ok",
+            `✅ ផ្ញើ Order បានជោគជ័យ!\nOrder ID: ${orderId}\nហ្គេម: ${selectedGame}\nកញ្ចប់: ${selectedPkg} (${selectedPrice})`
+          );
+          form.reset();
+        } else {
+          showStatus("err", "❌ មានបញ្ហាពេលផ្ញើ Order: " + (data.message || "Unknown error"));
+        }
+      } catch (err) {
+        showStatus("err", "❌ មិនអាចភ្ជាប់ទៅ Backend បានទេ: " + err.message);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "បញ្ជាទិញឥឡូវនេះ";
+      }
+    });
+  </script>
+</body>
+</html>
