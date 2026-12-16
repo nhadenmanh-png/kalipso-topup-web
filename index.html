@@ -104,17 +104,13 @@
       min-width: 0;
     }
 
-    .logo {
+    .logo-img {
       width: 44px;
       height: 44px;
       border-radius: 12px;
-      background: linear-gradient(145deg, #f9a8d4, #db2777);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 18px;
-      color: #1b0712;
+      object-fit: cover;
+      border: 1.5px solid var(--border-focus);
+      background: #2a1122;
       box-shadow: 0 8px 20px rgba(219, 39, 119, 0.3);
       flex-shrink: 0;
     }
@@ -326,7 +322,12 @@
   <main class="card">
     <div class="header">
       <div class="brand">
-        <div class="logo">KT</div>
+        <img
+          class="logo-img"
+          src="logo.png"
+          alt="Kalipso TopUp Logo"
+          onerror="this.onerror=null; this.src='vv.jpg';"
+        />
         <h1>Kalipso TopUp</h1>
       </div>
       <div class="header-actions">
