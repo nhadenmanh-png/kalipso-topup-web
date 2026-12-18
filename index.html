@@ -210,7 +210,25 @@
 
     .qty-num { min-width: 26px; text-align: center; font-weight: 700; color: var(--rose-soft); }
 
+    #payBtn {
+      width: 100%;
+      margin-top: 16px;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(2, 132, 199, 0.3);
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    #payBtn:hover { transform: translateY(-1px); }
+
     .qr-box {
+      display: none;
       margin-top: 18px;
       padding: 16px;
       border-radius: 14px;
@@ -219,8 +237,11 @@
       text-align: center;
     }
 
-    .qr-title { font-size: 13px; font-weight: 700; color: var(--rose); margin-bottom: 10px; }
-    .qr-box img { width: 184px; max-width: 100%; height: auto; border-radius: 10px; background: #ffffff; padding: 8px; }
+    .qr-box.open { display: block; }
+
+    .qr-title { font-size: 13px; font-weight: 700; color: var(--rose); margin-bottom: 6px; }
+    .qr-amount { font-size: 16px; font-weight: 700; color: #ffffff; margin-bottom: 10px; }
+    .qr-box img { width: 200px; max-width: 100%; height: auto; border-radius: 10px; background: #ffffff; padding: 8px; }
     .qr-note { margin-top: 10px; font-size: 12px; line-height: 1.5; color: var(--muted); }
 
     .confirm {
@@ -239,8 +260,9 @@
     .confirm input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var(--rose-strong); cursor: pointer; flex-shrink: 0; }
 
     #submitBtn {
+      display: none;
       width: 100%;
-      margin-top: 18px;
+      margin-top: 16px;
       padding: 13px;
       border: none;
       border-radius: 12px;
@@ -253,6 +275,7 @@
       transition: transform 0.15s ease, opacity 0.2s ease;
     }
 
+    #submitBtn.open { display: block; }
     #submitBtn:hover { transform: translateY(-1px); }
     #submitBtn:disabled { opacity: 0.55; transform: none; cursor: not-allowed; }
 
@@ -328,13 +351,16 @@
         <div id="stockList" class="stock-list"></div>
       </div>
 
-      <div class="qr-box">
-        <div class="qr-title">ស្កេន KHQR / ABA PAY ដើម្បីទូទាត់ប្រាក់</div>
-        <img src="qr-pay.png" alt="KHQR / ABA QR Code" />
-        <div class="qr-note">សូមវេរលុយឱ្យត្រូវនឹងទឹកប្រាក់កញ្ចប់ដែលបានជ្រើសរើស រួចធីកបញ្ជាក់ខាងក្រោម</div>
+      <button id="payBtn" type="button">ទូទាត់ (បង្ហាញ ABA KHQR)</button>
+
+      <div id="qrBox" class="qr-box">
+        <div class="qr-title">ABA PAY / KHQR</div>
+        <div id="qrAmount" class="qr-amount"></div>
+        <img src="aba-pay.png" alt="ABA KHQR Code" />
+        <div class="qr-note">សូមស្កេន ABA QR វេរលុយឱ្យត្រូវនឹងទឹកប្រាក់ខាងលើ រួចធីកបញ្ជាក់ដើម្បីផ្ញើ Order</div>
         <label class="confirm" for="paidConfirm">
           <input id="paidConfirm" type="checkbox" required />
-          <span>ខ្ញុំបានស្កេន QR វេរលុយរួចរាល់ហើយ</span>
+          <span>ខ្ញុំបានស្កេន ABA QR វេរលុយរួចរាល់ហើយ</span>
         </label>
       </div>
 
@@ -388,6 +414,9 @@
     const stockList = document.getElementById("stockList");
     const toggleStockBtn = document.getElementById("toggleStockBtn");
     const resetStockBtn = document.getElementById("resetStockBtn");
+    const payBtn = document.getElementById("payBtn");
+    const qrBox = document.getElementById("qrBox");
+    const qrAmount = document.getElementById("qrAmount");
 
     function renderStockUI(selectedId = null) {
       const currentSelected = selectedId || packageSelect.value;
@@ -458,6 +487,9 @@
       const chosen = packagesStock.find((p) => p.id === packageSelect.value);
       if (chosen) {
         stockHint.textContent = `ស្ថានភាពកញ្ចប់ ${chosen.name}៖ ${getStockLabel(chosen.stock)}`;
+        if (qrBox.classList.contains("open")) {
+          qrAmount.textContent = `${chosen.name} — ${chosen.amount}`;
+        }
       }
     });
 
@@ -505,6 +537,27 @@
       statusBox.textContent = text;
     }
 
+    payBtn.addEventListener("click", () => {
+      const userId = document.getElementById("userId").value.trim();
+      const selectedPkg = packagesStock.find((p) => p.id === packageSelect.value);
+
+      if (!userId) {
+        showStatus("err", "❌ សូមបំពេញ Player ID / User ID មុនចុចទូទាត់។");
+        return;
+      }
+
+      if (!selectedPkg || selectedPkg.stock <= 0) {
+        showStatus("err", "❌ កញ្ចប់ដែលបានជ្រើសរើសអស់ស្តុកហើយ។");
+        return;
+      }
+
+      statusBox.className = "status";
+      qrAmount.textContent = `${selectedPkg.name} — ${selectedPkg.amount}`;
+      qrBox.classList.add("open");
+      submitBtn.classList.add("open");
+      qrBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
 
@@ -522,7 +575,7 @@
       }
 
       if (!paidConfirmed) {
-        showStatus("err", "❌ សូមធីកបញ្ជាក់ថាបានស្កេន QR វេរលុយរួចរាល់សិន។");
+        showStatus("err", "❌ សូមធីកបញ្ជាក់ថាបានស្កេន ABA QR វេរលុយរួចរាល់សិន។");
         return;
       }
 
@@ -556,6 +609,8 @@
             `✅ ផ្ញើ Order បានជោគជ័យ!\nOrder ID: ${orderId}\nកញ្ចប់: ${selectedPkg.name} (${selectedPkg.amount})\nស្ដុកនៅសល់: ${selectedPkg.stock}`
           );
           form.reset();
+          qrBox.classList.remove("open");
+          submitBtn.classList.remove("open");
           renderStockUI();
         } else {
           showStatus("err", "❌ មានបញ្ហាពេលផ្ញើ Order: " + (data.message || "Unknown error"));
