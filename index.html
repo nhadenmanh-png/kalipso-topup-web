@@ -19,10 +19,7 @@
       --muted: #c99ab5;
     }
 
-    * {
-      box-sizing: border-box;
-      font-family: "Noto Sans Khmer", Arial, sans-serif;
-    }
+    * { box-sizing: border-box; font-family: "Noto Sans Khmer", Arial, sans-serif; }
 
     body {
       margin: 0;
@@ -38,30 +35,13 @@
       overflow-x: hidden;
     }
 
-    #sakura-layer {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      overflow: hidden;
-      z-index: 1;
-    }
-
-    .petal {
-      position: fixed;
-      top: -24px;
-      border-radius: 100% 0 100% 0;
-      background: linear-gradient(135deg, #ffe4f1, #f472b6);
-      box-shadow: 0 0 8px rgba(244, 114, 182, 0.35);
-      opacity: 0.75;
-      animation: sakuraFall linear infinite;
-    }
-
+    #sakura-layer { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
+    .petal { position: fixed; top: -24px; border-radius: 100% 0 100% 0; background: linear-gradient(135deg, #ffe4f1, #f472b6); box-shadow: 0 0 8px rgba(244, 114, 182, 0.35); opacity: 0.75; animation: sakuraFall linear infinite; }
     @keyframes sakuraFall {
       0% { transform: translate3d(0, -24px, 0) rotate(0deg); opacity: 0.8; }
       50% { transform: translate3d(24px, 50vh, 0) rotate(180deg); opacity: 0.7; }
       100% { transform: translate3d(-20px, 105vh, 0) rotate(360deg); opacity: 0.15; }
     }
-
     body.no-sakura #sakura-layer { display: none; }
 
     .card {
@@ -77,255 +57,61 @@
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
     }
 
-    .header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 6px;
-    }
-
-    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
-
-    .logo-img {
-      width: 46px;
-      height: 46px;
-      border-radius: 13px;
+    .banner-img {
+      width: 100%;
+      height: 162px;
       object-fit: cover;
-      border: 1.5px solid var(--border-focus);
-      background: #2a1122;
-      box-shadow: 0 8px 20px rgba(219, 39, 119, 0.35);
-      flex-shrink: 0;
+      border-radius: 15px;
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.35);
+      margin-bottom: 14px;
+      display: block;
     }
 
+    .header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .logo-img { width: 46px; height: 46px; border-radius: 13px; object-fit: cover; border: 1.5px solid var(--border-focus); background: #2a1122; box-shadow: 0 8px 20px rgba(219, 39, 119, 0.35); flex-shrink: 0; }
     h1 { margin: 0; font-size: 20px; font-weight: 700; color: var(--rose-soft); letter-spacing: 0.2px; }
-
     .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-
-    .tg-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 6px 10px;
-      border-radius: 999px;
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      background: rgba(2, 132, 199, 0.2);
-      color: #bae6fd;
-      text-decoration: none;
-      font-size: 12px;
-      font-weight: 600;
-      white-space: nowrap;
-      transition: 0.2s ease;
-    }
-
+    .tg-link { display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px; border-radius: 999px; border: 1px solid rgba(56, 189, 248, 0.35); background: rgba(2, 132, 199, 0.2); color: #bae6fd; text-decoration: none; font-size: 12px; font-weight: 600; white-space: nowrap; transition: 0.2s ease; }
     .tg-link:hover { background: rgba(2, 132, 199, 0.35); border-color: #38bdf8; color: #ffffff; }
     .tg-icon { width: 14px; height: 14px; display: block; flex-shrink: 0; }
-
-    .sakura-toggle {
-      padding: 6px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface-soft);
-      color: var(--muted);
-      font-size: 12px;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: 0.2s ease;
-    }
-
+    .sakura-toggle { padding: 6px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-soft); color: var(--muted); font-size: 12px; cursor: pointer; white-space: nowrap; transition: 0.2s ease; }
     .sakura-toggle:hover { color: var(--text); border-color: var(--border-focus); }
     .sub { margin: 0 0 20px; font-size: 13px; color: var(--muted); }
     .field { margin-bottom: 14px; }
     label { display: block; margin-bottom: 6px; font-size: 13px; color: var(--rose-soft); }
-
-    input[type="text"],
-    select {
-      width: 100%;
-      padding: 11px 13px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: rgba(15, 7, 13, 0.75);
-      color: var(--text);
-      font-size: 14px;
-      outline: none;
-      transition: 0.2s ease;
-    }
-
-    input[type="text"]:focus,
-    select:focus { border-color: var(--border-focus); box-shadow: 0 0 0 3px rgba(244, 114, 182, 0.16); }
-
+    input[type="text"], select { width: 100%; padding: 11px 13px; border-radius: 10px; border: 1px solid var(--border); background: rgba(15, 7, 13, 0.75); color: var(--text); font-size: 14px; outline: none; transition: 0.2s ease; }
+    input[type="text"]:focus, select:focus { border-color: var(--border-focus); box-shadow: 0 0 0 3px rgba(244, 114, 182, 0.16); }
     .id-row { display: flex; gap: 8px; }
-
-    #checkIdBtn {
-      padding: 0 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border-focus);
-      background: rgba(244, 114, 182, 0.18);
-      color: #ffffff;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
+    #checkIdBtn { padding: 0 14px; border-radius: 10px; border: 1px solid var(--border-focus); background: rgba(244, 114, 182, 0.18); color: #ffffff; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
     #checkIdBtn:disabled { opacity: 0.6; cursor: not-allowed; }
-
-    .player-name-box {
-      margin-top: 8px;
-      font-size: 13px;
-      color: var(--rose-soft);
-      min-height: 18px;
-    }
-
-    .pkg-table {
-      width: 100%;
-      border-collapse: separate;
-      border-spacing: 0 8px;
-      margin-top: 4px;
-    }
-
-    .pkg-table th {
-      font-size: 12px;
-      color: var(--muted);
-      font-weight: 600;
-      text-align: left;
-      padding: 0 10px 2px;
-    }
-
+    .player-name-box { margin-top: 8px; font-size: 13px; color: var(--rose-soft); min-height: 18px; }
+    .pkg-table { width: 100%; border-collapse: separate; border-spacing: 0 8px; margin-top: 4px; }
+    .pkg-table th { font-size: 12px; color: var(--muted); font-weight: 600; text-align: left; padding: 0 10px 2px; }
     .pkg-table th:last-child { text-align: right; }
-
-    .pkg-row {
-      background: rgba(15, 7, 13, 0.72);
-      cursor: pointer;
-      transition: 0.18s ease;
-    }
-
-    .pkg-row td {
-      padding: 11px 12px;
-      font-size: 13px;
-      border-top: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .pkg-row td:first-child {
-      border-left: 1px solid var(--border);
-      border-radius: 12px 0 0 12px;
-      font-weight: 600;
-      color: var(--text);
-    }
-
-    .pkg-row td:last-child {
-      border-right: 1px solid var(--border);
-      border-radius: 0 12px 12px 0;
-      text-align: right;
-      font-weight: 700;
-      color: var(--rose-soft);
-      white-space: nowrap;
-    }
-
-    .pkg-row:hover td {
-      border-color: rgba(244, 114, 182, 0.55);
-      background: rgba(244, 114, 182, 0.08);
-    }
-
-    .pkg-row.active td {
-      border-color: var(--border-focus);
-      background: rgba(236, 72, 153, 0.22);
-      color: #ffffff;
-    }
-
+    .pkg-row { background: rgba(15, 7, 13, 0.72); cursor: pointer; transition: 0.18s ease; }
+    .pkg-row td { padding: 11px 12px; font-size: 13px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .pkg-row td:first-child { border-left: 1px solid var(--border); border-radius: 12px 0 0 12px; font-weight: 600; color: var(--text); }
+    .pkg-row td:last-child { border-right: 1px solid var(--border); border-radius: 0 12px 12px 0; text-align: right; font-weight: 700; color: var(--rose-soft); white-space: nowrap; }
+    .pkg-row:hover td { border-color: rgba(244, 114, 182, 0.55); background: rgba(244, 114, 182, 0.08); }
+    .pkg-row.active td { border-color: var(--border-focus); background: rgba(236, 72, 153, 0.22); color: #ffffff; }
     .stock-hint { margin-top: 6px; font-size: 12px; color: var(--rose-soft); }
-
-    #payBtn {
-      width: 100%;
-      margin-top: 16px;
-      padding: 13px;
-      border: none;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #0284c7, #0369a1);
-      color: #ffffff;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 10px 24px rgba(2, 132, 199, 0.3);
-      transition: transform 0.15s ease, opacity 0.2s ease;
-    }
-
+    #payBtn { width: 100%; margin-top: 16px; padding: 13px; border: none; border-radius: 12px; background: linear-gradient(135deg, #0284c7, #0369a1); color: #ffffff; font-size: 15px; font-weight: 700; cursor: pointer; box-shadow: 0 10px 24px rgba(2, 132, 199, 0.3); transition: transform 0.15s ease, opacity 0.2s ease; }
     #payBtn:hover { transform: translateY(-1px); }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(8, 3, 7, 0.78);
-      backdrop-filter: blur(6px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 50;
-    }
-
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(8, 3, 7, 0.78); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
     .modal-backdrop.open { display: flex; }
-
-    .modal-card {
-      position: relative;
-      width: 100%;
-      max-width: 390px;
-      background: #220f1d;
-      border: 1px solid var(--border-focus);
-      border-radius: 20px;
-      padding: 22px;
-      text-align: center;
-      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
-    }
-
-    .modal-close {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      width: 32px;
-      height: 32px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface-soft);
-      color: var(--text);
-      font-size: 18px;
-      line-height: 1;
-      cursor: pointer;
-    }
-
+    .modal-card { position: relative; width: 100%; max-width: 390px; background: #220f1d; border: 1px solid var(--border-focus); border-radius: 20px; padding: 22px; text-align: center; box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65); }
+    .modal-close { position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-soft); color: var(--text); font-size: 18px; line-height: 1; cursor: pointer; }
     .qr-title { font-size: 14px; font-weight: 700; color: var(--rose); margin-bottom: 4px; }
     .qr-meta { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
     .qr-amount { font-size: 18px; font-weight: 700; color: #ffffff; margin-bottom: 12px; }
     .modal-card img { width: 210px; max-width: 100%; height: auto; border-radius: 12px; background: #ffffff; padding: 8px; }
     .qr-note { margin-top: 10px; font-size: 12px; line-height: 1.5; color: var(--muted); }
-
-    .receipt-box {
-      display: none;
-      margin-top: 12px;
-      padding: 14px;
-      border-radius: 14px;
-      background: rgba(20, 83, 45, 0.55);
-      border: 1px solid rgba(74, 222, 128, 0.45);
-      color: #dcfce7;
-      text-align: left;
-      font-size: 13px;
-      line-height: 1.6;
-    }
-
+    .receipt-box { display: none; margin-top: 12px; padding: 14px; border-radius: 14px; background: rgba(20, 83, 45, 0.55); border: 1px solid rgba(74, 222, 128, 0.45); color: #dcfce7; text-align: left; font-size: 13px; line-height: 1.6; }
     .receipt-box.open { display: block; }
     .receipt-check { font-size: 28px; text-align: center; margin-bottom: 4px; }
-
-    .status {
-      margin-top: 14px;
-      padding: 12px 14px;
-      border-radius: 10px;
-      font-size: 13px;
-      line-height: 1.5;
-      display: none;
-      white-space: pre-line;
-    }
-
+    .status { margin-top: 14px; padding: 12px 14px; border-radius: 10px; font-size: 13px; line-height: 1.5; display: none; white-space: pre-line; }
     .status.ok { display: block; background: rgba(20, 83, 45, 0.75); border: 1px solid rgba(74, 222, 128, 0.35); color: #dcfce7; }
     .status.err { display: block; background: rgba(127, 29, 29, 0.75); border: 1px solid rgba(248, 113, 113, 0.35); color: #fee2e2; }
   </style>
@@ -334,6 +120,8 @@
   <div id="sakura-layer" aria-hidden="true"></div>
 
   <main class="card">
+    <img class="banner-img" src="banner.jpg" alt="Kalipso TopUp Banner" />
+
     <div class="header">
       <div class="brand">
         <img class="logo-img" src="vv.jpg" alt="Kalipso TopUp Logo" />
@@ -446,9 +234,7 @@
     let pollTimer = null;
 
     function saveStock() {
-      try {
-        localStorage.setItem(STOCK_STORAGE_KEY, JSON.stringify(packagesStock));
-      } catch (_) {}
+      try { localStorage.setItem(STOCK_STORAGE_KEY, JSON.stringify(packagesStock)); } catch (_) {}
     }
 
     function getStockLabel(stock) {
@@ -487,19 +273,15 @@
       });
 
       const chosen = packagesStock.find((p) => p.id === selectedPkgId);
-      if (chosen && chosen.stock > 0) {
-        stockHint.textContent = `បានជ្រើសរើស៖ ${chosen.name} (${chosen.amount})`;
-      } else {
-        stockHint.textContent = "⚠️ កញ្ចប់ទាំងអស់កំពុងអស់ស្តុកបណ្ដោះអាសន្ន";
-      }
+      stockHint.textContent = (chosen && chosen.stock > 0)
+        ? `បានជ្រើសរើស៖ ${chosen.name} (${chosen.amount})`
+        : "⚠️ កញ្ចប់ទាំងអស់កំពុងអស់ស្តុកបណ្ដោះអាសន្ន";
     }
-
     renderPackageTable();
 
     const sakuraLayer = document.getElementById("sakura-layer");
     const sakuraBtn = document.getElementById("sakuraBtn");
     const petalCount = window.innerWidth < 500 ? 12 : 20;
-
     for (let i = 0; i < petalCount; i++) {
       const petal = document.createElement("span");
       petal.className = "petal";
@@ -511,7 +293,6 @@
       petal.style.animationDelay = (-Math.random() * 10) + "s";
       sakuraLayer.appendChild(petal);
     }
-
     sakuraBtn.addEventListener("click", () => {
       document.body.classList.toggle("no-sakura");
       const isOff = document.body.classList.contains("no-sakura");
@@ -523,11 +304,7 @@
     const userIdInput = document.getElementById("userId");
     const serverIdInput = document.getElementById("serverId");
 
-    function resetVerifiedName() {
-      verifiedPlayerName = "";
-      playerNameBox.textContent = "";
-    }
-
+    function resetVerifiedName() { verifiedPlayerName = ""; playerNameBox.textContent = ""; }
     userIdInput.addEventListener("input", resetVerifiedName);
     serverIdInput.addEventListener("input", resetVerifiedName);
 
@@ -537,14 +314,8 @@
       const serverId = serverIdInput.value.trim();
       verifiedPlayerName = "";
 
-      if (!userId) {
-        playerNameBox.textContent = "❌ សូមបញ្ចូល Player ID ជាមុន។";
-        return;
-      }
-      if (game === "Mobile Legends" && !serverId) {
-        playerNameBox.textContent = "❌ Mobile Legends ត្រូវការ Server ID / Zone ID។";
-        return;
-      }
+      if (!userId) { playerNameBox.textContent = "❌ សូមបញ្ចូល Player ID ជាមុន។"; return; }
+      if (game === "Mobile Legends" && !serverId) { playerNameBox.textContent = "❌ Mobile Legends ត្រូវការ Server ID / Zone ID។"; return; }
 
       checkIdBtn.disabled = true;
       checkIdBtn.textContent = "កំពុងឆែក...";
@@ -582,27 +353,12 @@
     const receiptDetails = document.getElementById("receiptDetails");
     const statusBox = document.getElementById("statusBox");
 
-    function showStatus(type, text) {
-      statusBox.className = "status " + type;
-      statusBox.textContent = text;
-    }
-
-    function stopPolling() {
-      if (pollTimer) {
-        clearInterval(pollTimer);
-        pollTimer = null;
-      }
-    }
-
-    function closeModal() {
-      stopPolling();
-      qrModal.classList.remove("open");
-    }
+    function showStatus(type, text) { statusBox.className = "status " + type; statusBox.textContent = text; }
+    function stopPolling() { if (pollTimer) { clearInterval(pollTimer); pollTimer = null; } }
+    function closeModal() { stopPolling(); qrModal.classList.remove("open"); }
 
     closeModalBtn.addEventListener("click", closeModal);
-    qrModal.addEventListener("click", (e) => {
-      if (e.target === qrModal) closeModal();
-    });
+    qrModal.addEventListener("click", (e) => { if (e.target === qrModal) closeModal(); });
 
     payBtn.addEventListener("click", async () => {
       const game = document.getElementById("game").value;
@@ -610,14 +366,8 @@
       const serverId = serverIdInput.value.trim();
       const selectedPkg = packagesStock.find((p) => p.id === selectedPkgId);
 
-      if (!userId) {
-        showStatus("err", "❌ សូមបំពេញ Player ID / User ID មុនចុចទូទាត់។");
-        return;
-      }
-      if (!selectedPkg || selectedPkg.stock <= 0) {
-        showStatus("err", "❌ សូមជ្រើសរើសកញ្ចប់ពេជ្រដែលមានស្តុក។");
-        return;
-      }
+      if (!userId) { showStatus("err", "❌ សូមបំពេញ Player ID / User ID មុនចុចទូទាត់។"); return; }
+      if (!selectedPkg || selectedPkg.stock <= 0) { showStatus("err", "❌ សូមជ្រើសរើសកញ្ចប់ពេជ្រដែលមានស្តុក។"); return; }
 
       stopPolling();
       statusBox.className = "status";
@@ -635,10 +385,7 @@
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            orderId,
-            game,
-            userId,
-            serverId,
+            orderId, game, userId, serverId,
             playerName: verifiedPlayerName,
             packageId: selectedPkg.id,
             packageName: selectedPkg.name,
