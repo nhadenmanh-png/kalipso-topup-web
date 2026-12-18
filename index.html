@@ -346,13 +346,13 @@
 
   <script>
     const BACKEND_URL = "https://kalipso-topup-backend.onrender.com/api/topup/send";
-    const STOCK_STORAGE_KEY = "kalipso_diamond_stock_v2";
+    const STOCK_STORAGE_KEY = "kalipso_diamond_stock_v3";
 
     const DEFAULT_PACKAGES = [
-      { id: "pkg_78_8", name: "78 + 8 Diamonds", amount: "$1.02", stock: 50 },
-      { id: "pkg_156_16", name: "156 + 16 Diamonds", amount: "$2.04", stock: 30 },
-      { id: "pkg_234_23", name: "234 + 23 Diamonds", amount: "$3.05", stock: 20 },
-      { id: "pkg_weekly", name: "Weekly Pass", amount: "$1.28", stock: 15 }
+      { id: "pkg_78_8", name: "78 + 8 Diamonds", amount: "$1.39", stock: 50 },
+      { id: "pkg_156_6", name: "156 + 6 Diamonds", amount: "$2.75", stock: 30 },
+      { id: "pkg_257", name: "257 Diamonds", amount: "$3.55", stock: 20 },
+      { id: "pkg_weekly", name: "Weekly Pass", amount: "$1.55", stock: 15 }
     ];
 
     function loadStock() {
@@ -565,12 +565,7 @@
       } finally {
         submitBtn.disabled = false;
         submitBtn.textContent = "បញ្ជាទិញឥឡូវនេះ";
-      }const DEFAULT_PACKAGES = [
-      { id: "pkg_78_8", name: "78 + 8 Diamonds", amount: "$1.39", stock: 50 },
-      { id: "pkg_156_6", name: "156 + 6 Diamonds", amount: "$2.75", stock: 30 },
-      { id: "pkg_257", name: "257 Diamonds", amount: "$3.55", stock: 20 },
-      { id: "pkg_weekly", name: "Weekly Pass", amount: "$1.55", stock: 15 }
-    ];
+      }
     });
   </script>
 </body>
