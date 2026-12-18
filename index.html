@@ -156,60 +156,6 @@
 
     .stock-hint { margin-top: 6px; font-size: 12px; color: var(--rose-soft); }
 
-    .stock-panel {
-      margin-top: 16px;
-      padding: 14px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      background: rgba(15, 7, 13, 0.55);
-    }
-
-    .stock-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
-    .stock-title { font-size: 13px; font-weight: 700; color: var(--rose); }
-    .stock-actions-top { display: flex; gap: 6px; }
-
-    .mini-btn {
-      padding: 5px 9px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface-soft);
-      color: var(--rose-soft);
-      font-size: 11px;
-      cursor: pointer;
-    }
-
-    .mini-btn:hover { border-color: var(--border-focus); color: #ffffff; }
-    .stock-list { display: none; flex-direction: column; gap: 8px; }
-    .stock-list.open { display: flex; }
-
-    .stock-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px 10px;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.03);
-      font-size: 12px;
-    }
-
-    .stock-name { color: var(--text); font-weight: 600; }
-    .stock-controls { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-
-    .qty-btn {
-      width: 24px;
-      height: 24px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: rgba(244, 114, 182, 0.14);
-      color: var(--text);
-      font-weight: 700;
-      cursor: pointer;
-      line-height: 1;
-    }
-
-    .qty-num { min-width: 26px; text-align: center; font-weight: 700; color: var(--rose-soft); }
-
     #payBtn {
       width: 100%;
       margin-top: 16px;
@@ -340,18 +286,7 @@
         <div id="stockHint" class="stock-hint"></div>
       </div>
 
-      <div class="stock-panel">
-        <div class="stock-head">
-          <span class="stock-title">💎 ស្ដុកពេជ្របច្ចុប្បន្ន</span>
-          <div class="stock-actions-top">
-            <button id="toggleStockBtn" class="mini-btn" type="button">កែស្ដុក</button>
-            <button id="resetStockBtn" class="mini-btn" type="button">Reset</button>
-          </div>
-        </div>
-        <div id="stockList" class="stock-list"></div>
-      </div>
-
-      <button id="payBtn" type="button">ទូទាត់ (បង្ហាញ ABA KHQR)</button>
+      <button id="payBtn" type="button">ទូទាត់</button>
 
       <div id="qrBox" class="qr-box">
         <div class="qr-title">ABA PAY / KHQR</div>
@@ -411,17 +346,12 @@
 
     const packageSelect = document.getElementById("packageSelect");
     const stockHint = document.getElementById("stockHint");
-    const stockList = document.getElementById("stockList");
-    const toggleStockBtn = document.getElementById("toggleStockBtn");
-    const resetStockBtn = document.getElementById("resetStockBtn");
     const payBtn = document.getElementById("payBtn");
     const qrBox = document.getElementById("qrBox");
     const qrAmount = document.getElementById("qrAmount");
 
-    function renderStockUI(selectedId = null) {
-      const currentSelected = selectedId || packageSelect.value;
+    function renderPackages() {
       packageSelect.innerHTML = "";
-
       packagesStock.forEach((pkg) => {
         const opt = document.createElement("option");
         opt.value = pkg.id;
@@ -430,57 +360,13 @@
         packageSelect.appendChild(opt);
       });
 
-      const chosen =
-        packagesStock.find((p) => p.id === currentSelected && p.stock > 0) ||
-        packagesStock.find((p) => p.stock > 0);
-
+      const chosen = packagesStock.find((p) => p.stock > 0);
       if (chosen) {
         packageSelect.value = chosen.id;
         stockHint.textContent = `ស្ថានភាពកញ្ចប់ ${chosen.name}៖ ${getStockLabel(chosen.stock)}`;
       } else {
         stockHint.textContent = "⚠️ កញ្ចប់ទាំងអស់កំពុងអស់ស្តុកបណ្ដោះអាសន្ន";
       }
-
-      stockList.innerHTML = "";
-      packagesStock.forEach((pkg) => {
-        const row = document.createElement("div");
-        row.className = "stock-item";
-
-        const nameSpan = document.createElement("span");
-        nameSpan.className = "stock-name";
-        nameSpan.textContent = `${pkg.name} (${pkg.amount})`;
-
-        const controls = document.createElement("div");
-        controls.className = "stock-controls";
-
-        const minusBtn = document.createElement("button");
-        minusBtn.type = "button";
-        minusBtn.className = "qty-btn";
-        minusBtn.textContent = "-";
-        minusBtn.addEventListener("click", () => {
-          pkg.stock = Math.max(0, pkg.stock - 1);
-          saveStock();
-          renderStockUI(pkg.id);
-        });
-
-        const qtySpan = document.createElement("span");
-        qtySpan.className = "qty-num";
-        qtySpan.textContent = String(pkg.stock);
-
-        const plusBtn = document.createElement("button");
-        plusBtn.type = "button";
-        plusBtn.className = "qty-btn";
-        plusBtn.textContent = "+";
-        plusBtn.addEventListener("click", () => {
-          pkg.stock += 1;
-          saveStock();
-          renderStockUI(pkg.id);
-        });
-
-        controls.append(minusBtn, qtySpan, plusBtn);
-        row.append(nameSpan, controls);
-        stockList.appendChild(row);
-      });
     }
 
     packageSelect.addEventListener("change", () => {
@@ -493,18 +379,7 @@
       }
     });
 
-    toggleStockBtn.addEventListener("click", () => {
-      const isOpen = stockList.classList.toggle("open");
-      toggleStockBtn.textContent = isOpen ? "លាក់" : "កែស្ដុក";
-    });
-
-    resetStockBtn.addEventListener("click", () => {
-      packagesStock = DEFAULT_PACKAGES.map((p) => ({ ...p }));
-      saveStock();
-      renderStockUI();
-    });
-
-    renderStockUI();
+    renderPackages();
 
     const sakuraLayer = document.getElementById("sakura-layer");
     const sakuraBtn = document.getElementById("sakuraBtn");
@@ -570,7 +445,7 @@
 
       if (!selectedPkg || selectedPkg.stock <= 0) {
         showStatus("err", "❌ កញ្ចប់ដែលបានជ្រើសរើសអស់ស្តុកហើយ។");
-        renderStockUI();
+        renderPackages();
         return;
       }
 
@@ -602,7 +477,7 @@
         if (res.ok && data.ok) {
           selectedPkg.stock = Math.max(0, selectedPkg.stock - 1);
           saveStock();
-          renderStockUI();
+          renderPackages();
 
           showStatus(
             "ok",
@@ -611,7 +486,7 @@
           form.reset();
           qrBox.classList.remove("open");
           submitBtn.classList.remove("open");
-          renderStockUI();
+          renderPackages();
         } else {
           showStatus("err", "❌ មានបញ្ហាពេលផ្ញើ Order: " + (data.message || "Unknown error"));
         }
