@@ -154,6 +154,29 @@
     input[type="text"]:focus,
     select:focus { border-color: var(--border-focus); box-shadow: 0 0 0 3px rgba(244, 114, 182, 0.16); }
 
+    .id-row { display: flex; gap: 8px; }
+
+    #checkIdBtn {
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-focus);
+      background: rgba(244, 114, 182, 0.18);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    #checkIdBtn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .player-name-box {
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--rose-soft);
+      min-height: 18px;
+    }
+
     .pkg-table {
       width: 100%;
       border-collapse: separate;
@@ -277,36 +300,21 @@
     .modal-card img { width: 210px; max-width: 100%; height: auto; border-radius: 12px; background: #ffffff; padding: 8px; }
     .qr-note { margin-top: 10px; font-size: 12px; line-height: 1.5; color: var(--muted); }
 
-    .confirm {
-      display: flex;
-      align-items: center;
-      gap: 8px;
+    .receipt-box {
+      display: none;
       margin-top: 12px;
-      padding-top: 10px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-      font-size: 13px;
-      color: var(--text);
-      cursor: pointer;
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(20, 83, 45, 0.55);
+      border: 1px solid rgba(74, 222, 128, 0.45);
+      color: #dcfce7;
       text-align: left;
+      font-size: 13px;
+      line-height: 1.6;
     }
 
-    .confirm input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var(--rose-strong); cursor: pointer; flex-shrink: 0; }
-
-    #submitBtn {
-      width: 100%;
-      margin-top: 14px;
-      padding: 13px;
-      border: none;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #f472b6, #db2777);
-      color: #ffffff;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 10px 24px rgba(219, 39, 119, 0.3);
-    }
-
-    #submitBtn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .receipt-box.open { display: block; }
+    .receipt-check { font-size: 28px; text-align: center; margin-bottom: 4px; }
 
     .status {
       margin-top: 14px;
@@ -354,12 +362,16 @@
 
     <div class="field">
       <label for="userId">Player ID / User ID</label>
-      <input id="userId" type="text" placeholder="ឧទាហរណ៍៖ 123456789" required />
+      <input id="userId" type="text" placeholder="ឧទាហរណ៍៖ 2173216379" required />
     </div>
 
     <div class="field">
       <label for="serverId">Server ID / Zone ID (បើមាន)</label>
-      <input id="serverId" type="text" placeholder="ឧទាហរណ៍៖ 1234" />
+      <div class="id-row">
+        <input id="serverId" type="text" placeholder="ឧទាហរណ៍៖ 17385" />
+        <button id="checkIdBtn" type="button">ឆែកឈ្មោះ</button>
+      </div>
+      <div id="playerNameBox" class="player-name-box"></div>
     </div>
 
     <div class="field">
@@ -387,21 +399,24 @@
       <div id="qrModalTitle" class="qr-title">ABA PAY / KHQR</div>
       <div id="qrMeta" class="qr-meta"></div>
       <div id="qrAmount" class="qr-amount"></div>
-      <img src="aba-pay.png" alt="ABA KHQR Code" />
-      <div class="qr-note">សូមស្កេន ABA QR វេរលុយឱ្យត្រូវនឹងទឹកប្រាក់ខាងលើ រួចធីកបញ្ជាក់ដើម្បីផ្ញើ Order</div>
 
-      <form id="topupForm">
-        <label class="confirm" for="paidConfirm">
-          <input id="paidConfirm" type="checkbox" required />
-          <span>ខ្ញុំបានស្កេន ABA QR វេរលុយរួចរាល់ហើយ</span>
-        </label>
-        <button id="submitBtn" type="submit">បញ្ជាទិញឥឡូវនេះ</button>
-      </form>
+      <div id="qrPaymentView">
+        <img src="aba-pay.png" alt="ABA KHQR Code" />
+        <div id="qrNote" class="qr-note">កំពុងរង់ចាំលុយចូលធនាគារ... ប្រព័ន្ធនឹងចេញវិក័យបត្រ និងបញ្ចូលពេជ្រស្វ័យប្រវត្តិ។</div>
+      </div>
+
+      <div id="receiptBox" class="receipt-box">
+        <div class="receipt-check">✅</div>
+        <div id="receiptDetails"></div>
+      </div>
     </div>
   </div>
 
   <script>
-    const BACKEND_URL = "https://kalipso-topup-backend.onrender.com/api/topup/send";
+    const BACKEND_BASE = "https://kalipso-topup-backend.onrender.com";
+    const CHECK_ID_URL = `${BACKEND_BASE}/api/game/check-id`;
+    const CREATE_ORDER_URL = `${BACKEND_BASE}/api/topup/create`;
+    const ORDER_STATUS_URL = `${BACKEND_BASE}/api/topup/status`;
     const STOCK_STORAGE_KEY = "kalipso_diamond_stock_v3";
 
     const DEFAULT_PACKAGES = [
@@ -427,6 +442,8 @@
 
     let packagesStock = loadStock();
     let selectedPkgId = (packagesStock.find((p) => p.stock > 0) || packagesStock[0]).id;
+    let verifiedPlayerName = "";
+    let pollTimer = null;
 
     function saveStock() {
       try {
@@ -501,13 +518,68 @@
       sakuraBtn.textContent = isOff ? "🌸 បើកផ្កា" : "🌸 ផ្កាធ្លាក់";
     });
 
+    const checkIdBtn = document.getElementById("checkIdBtn");
+    const playerNameBox = document.getElementById("playerNameBox");
+    const userIdInput = document.getElementById("userId");
+    const serverIdInput = document.getElementById("serverId");
+
+    function resetVerifiedName() {
+      verifiedPlayerName = "";
+      playerNameBox.textContent = "";
+    }
+
+    userIdInput.addEventListener("input", resetVerifiedName);
+    serverIdInput.addEventListener("input", resetVerifiedName);
+
+    checkIdBtn.addEventListener("click", async () => {
+      const game = document.getElementById("game").value;
+      const userId = userIdInput.value.trim();
+      const serverId = serverIdInput.value.trim();
+      verifiedPlayerName = "";
+
+      if (!userId) {
+        playerNameBox.textContent = "❌ សូមបញ្ចូល Player ID ជាមុន។";
+        return;
+      }
+      if (game === "Mobile Legends" && !serverId) {
+        playerNameBox.textContent = "❌ Mobile Legends ត្រូវការ Server ID / Zone ID។";
+        return;
+      }
+
+      checkIdBtn.disabled = true;
+      checkIdBtn.textContent = "កំពុងឆែក...";
+      playerNameBox.textContent = "⏳ កំពុងផ្ទៀងផ្ទាត់ឈ្មោះគណនី...";
+
+      try {
+        const res = await fetch(CHECK_ID_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ game, userId, serverId })
+        });
+        const data = await res.json();
+        if (res.ok && data.ok && data.nickname) {
+          verifiedPlayerName = data.nickname;
+          playerNameBox.textContent = `✅ ឈ្មោះក្នុងហ្គេម៖ ${data.nickname}`;
+        } else {
+          playerNameBox.textContent = "❌ រកមិនឃើញ ID ឬមិនទាន់ភ្ជាប់ API ឆែកឈ្មោះ។";
+        }
+      } catch (_) {
+        playerNameBox.textContent = "❌ មិនអាចភ្ជាប់ទៅ Server ដើម្បីឆែកឈ្មោះបានទេ។";
+      } finally {
+        checkIdBtn.disabled = false;
+        checkIdBtn.textContent = "ឆែកឈ្មោះ";
+      }
+    });
+
     const payBtn = document.getElementById("payBtn");
     const qrModal = document.getElementById("qrModal");
     const closeModalBtn = document.getElementById("closeModalBtn");
     const qrMeta = document.getElementById("qrMeta");
     const qrAmount = document.getElementById("qrAmount");
-    const form = document.getElementById("topupForm");
-    const submitBtn = document.getElementById("submitBtn");
+    const qrPaymentView = document.getElementById("qrPaymentView");
+    const qrNote = document.getElementById("qrNote");
+    const receiptBox = document.getElementById("receiptBox");
+    const receiptDetails = document.getElementById("receiptDetails");
     const statusBox = document.getElementById("statusBox");
 
     function showStatus(type, text) {
@@ -515,10 +587,27 @@
       statusBox.textContent = text;
     }
 
-    payBtn.addEventListener("click", () => {
+    function stopPolling() {
+      if (pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+      }
+    }
+
+    function closeModal() {
+      stopPolling();
+      qrModal.classList.remove("open");
+    }
+
+    closeModalBtn.addEventListener("click", closeModal);
+    qrModal.addEventListener("click", (e) => {
+      if (e.target === qrModal) closeModal();
+    });
+
+    payBtn.addEventListener("click", async () => {
       const game = document.getElementById("game").value;
-      const userId = document.getElementById("userId").value.trim();
-      const serverId = document.getElementById("serverId").value.trim();
+      const userId = userIdInput.value.trim();
+      const serverId = serverIdInput.value.trim();
       const selectedPkg = packagesStock.find((p) => p.id === selectedPkgId);
 
       if (!userId) {
@@ -530,47 +619,19 @@
         return;
       }
 
+      stopPolling();
       statusBox.className = "status";
-      qrMeta.textContent = `${game} · ID: ${userId}${serverId ? ` (${serverId})` : ""}`;
+      receiptBox.classList.remove("open");
+      qrPaymentView.style.display = "block";
+      qrMeta.textContent = `${game} · ID: ${userId}${serverId ? ` (${serverId})` : ""}${verifiedPlayerName ? ` · ${verifiedPlayerName}` : ""}`;
       qrAmount.textContent = `${selectedPkg.name} — ${selectedPkg.amount}`;
-      document.getElementById("paidConfirm").checked = false;
+      qrNote.textContent = "កំពុងបង្កើត Order និងរង់ចាំការទូទាត់ស្វ័យប្រវត្តិ...";
       qrModal.classList.add("open");
-    });
 
-    closeModalBtn.addEventListener("click", () => qrModal.classList.remove("open"));
-    qrModal.addEventListener("click", (e) => {
-      if (e.target === qrModal) qrModal.classList.remove("open");
-    });
-
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-
-      const game = document.getElementById("game").value;
-      const userId = document.getElementById("userId").value.trim();
-      const serverId = document.getElementById("serverId").value.trim();
-      const selectedPkg = packagesStock.find((p) => p.id === selectedPkgId);
-      const paidConfirmed = document.getElementById("paidConfirm").checked;
       const orderId = "KLP-" + Date.now().toString().slice(-6);
 
-      if (!selectedPkg || selectedPkg.stock <= 0) {
-        qrModal.classList.remove("open");
-        showStatus("err", "❌ កញ្ចប់ដែលបានជ្រើសរើសអស់ស្តុកហើយ។");
-        renderPackageTable();
-        return;
-      }
-
-      if (!paidConfirmed) {
-        showStatus("err", "❌ សូមធីកបញ្ជាក់ថាបានស្កេន ABA QR វេរលុយរួចរាល់សិន។");
-        return;
-      }
-
-      submitBtn.disabled = true;
-      submitBtn.textContent = "កំពុងផ្ញើ Order...";
-      qrModal.classList.remove("open");
-      showStatus("ok", "កំពុងភ្ជាប់ទៅ Server... (បើ Server កំពុង Sleep អាចរង់ចាំបន្តិច)");
-
       try {
-        const res = await fetch(BACKEND_URL, {
+        const res = await fetch(CREATE_ORDER_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -578,33 +639,46 @@
             game,
             userId,
             serverId,
+            playerName: verifiedPlayerName,
+            packageId: selectedPkg.id,
             packageName: selectedPkg.name,
-            amount: selectedPkg.amount,
-            paidConfirmed
+            amount: selectedPkg.amount
           })
         });
-
         const data = await res.json();
-        if (res.ok && data.ok) {
-          selectedPkg.stock = Math.max(0, selectedPkg.stock - 1);
-          saveStock();
-          renderPackageTable();
-
-          showStatus(
-            "ok",
-            `✅ ផ្ញើ Order បានជោគជ័យ!\nOrder ID: ${orderId}\nកញ្ចប់: ${selectedPkg.name} (${selectedPkg.amount})\nស្ដុកនៅសល់: ${selectedPkg.stock}`
-          );
-          document.getElementById("userId").value = "";
-          document.getElementById("serverId").value = "";
-          form.reset();
-        } else {
-          showStatus("err", "❌ មានបញ្ហាពេលផ្ញើ Order: " + (data.message || "Unknown error"));
+        if (!res.ok || !data.ok) {
+          qrNote.textContent = "❌ មិនអាចបង្កើត Order បានទេ: " + (data.message || "Backend error");
+          return;
         }
+
+        qrNote.textContent = `Order ${orderId} · សូមស្កេន ABA QR វេរលុយ។ ប្រព័ន្ធកំពុងរង់ចាំលុយចូលធនាគារ...`;
+
+        pollTimer = setInterval(async () => {
+          try {
+            const stRes = await fetch(`${ORDER_STATUS_URL}?orderId=${encodeURIComponent(orderId)}`);
+            const stData = await stRes.json();
+            if (stData.status === "PAID" || stData.status === "COMPLETED") {
+              stopPolling();
+              selectedPkg.stock = Math.max(0, selectedPkg.stock - 1);
+              saveStock();
+              renderPackageTable();
+
+              qrPaymentView.style.display = "none";
+              receiptDetails.innerHTML =
+                `<strong>វិក័យបត្រទូទាត់ជោគជ័យ</strong><br>` +
+                `Order ID: ${orderId}<br>` +
+                `ហ្គេម: ${game}<br>` +
+                `ID: ${userId}${serverId ? ` (${serverId})` : ""}<br>` +
+                (verifiedPlayerName ? `ឈ្មោះ: ${verifiedPlayerName}<br>` : "") +
+                `កញ្ចប់: ${selectedPkg.name} (${selectedPkg.amount})<br>` +
+                `ស្ថានភាពពេជ្រ: ${stData.status === "COMPLETED" ? "បានបញ្ចូលចូលគណនីរួចរាល់" : "កំពុងបញ្ចូលពេជ្រស្វ័យប្រវត្តិ"}`;
+              receiptBox.classList.add("open");
+              showStatus("ok", `✅ ទូទាត់ជោគជ័យ (${orderId}) — ពេជ្រកំពុង/បានចូលគណនីស្វ័យប្រវត្តិ។`);
+            }
+          } catch (_) {}
+        }, 3000);
       } catch (err) {
-        showStatus("err", "❌ មិនអាចភ្ជាប់ទៅ Backend បានទេ: " + err.message);
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = "បញ្ជាទិញឥឡូវនេះ";
+        qrNote.textContent = "❌ មិនអាចភ្ជាប់ទៅ Backend បានទេ: " + err.message;
       }
     });
   </script>
